@@ -120,12 +120,11 @@ async function main() {
   const fixturesTable = required('APPWRITE_TABLE_FIXTURES');
   const syncRunsTable = required('APPWRITE_TABLE_SYNC_RUNS');
 
-  const season = Number(process.env.API_FOOTBALL_SEASON || new Date().getFullYear());
+  const today = new Date().toISOString().slice(0, 10);
   const league = process.env.API_FOOTBALL_LEAGUE ? Number(process.env.API_FOOTBALL_LEAGUE) : null;
 
   const url = new URL(`${required('API_FOOTBALL_BASE_URL').replace(/\/$/, '')}/fixtures`);
-  url.searchParams.set('next', '100');
-  url.searchParams.set('season', String(season));
+  url.searchParams.set('date', today);
   if (league) {
     url.searchParams.set('league', String(league));
   }
@@ -159,7 +158,7 @@ async function main() {
       const leagueRow = {
         tableId: leaguesTable,
         rowId: `league_${leagueInfo.id}_${fixture.league.season}`,
-        data: pickLeague(leagueInfo, fixture.league.season),
+        data: pickLeague(leagueInfo, fixture.league.season ?? new Date().getFullYear()),
       };
 
       const fixtureRow = {
